@@ -12,7 +12,7 @@ brew install yt-dlp ffmpeg
 
 # Install the script
 mkdir -p ~/bin
-curl -fsSL -o ~/bin/ytdownload https://raw.githubusercontent.com/YOUR_USERNAME/ytdownload/main/ytdownload
+curl -fsSL -o ~/bin/ytdownload https://raw.githubusercontent.com/Indieg0/ytdownload/main/ytdownload
 chmod +x ~/bin/ytdownload
 export PATH="$HOME/bin:$PATH"
 
