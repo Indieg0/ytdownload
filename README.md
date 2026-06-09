@@ -10,7 +10,7 @@ A small interactive shell script for downloading YouTube videos (MP4) and music 
 
 ```bash
 # Install yt-dlp (macOS)
-brew install yt-dlp ffmpeg
+brew install yt-dlp
 
 # Install the script
 mkdir -p ~/bin
