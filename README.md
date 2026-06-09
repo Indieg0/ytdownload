@@ -1,8 +1,10 @@
 # ytdownload
 
-A tiny interactive shell script for downloading YouTube videos (MP4) and music (MP3) to your Downloads folder.
+Tiny tool to download YouTube video and audio in best quality.
 
-**Documentation:** enable [GitHub Pages](https://pages.github.com/) from the `/docs` folder to publish the full setup guide.
+A small interactive shell script for downloading YouTube videos (MP4) and music (MP3) to your Downloads folder.
+
+**Documentation:** [https://indieg0.github.io/ytdownload/](https://indieg0.github.io/ytdownload/)
 
 ## Quick start
 
