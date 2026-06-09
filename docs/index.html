@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ytdownload — YouTube downloader</title>
+  <meta name="description" content="Download YouTube videos (MP4) and music (MP3) with a simple interactive shell script powered by yt-dlp.">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2f3d;
+      --text: #e8eaef;
+      --muted: #9aa3b5;
+      --accent: #ff3b30;
+      --accent-soft: rgba(255, 59, 48, 0.12);
+      --code-bg: #12151c;
+      --link: #6ea8fe;
+      --radius: 12px;
+      --max-width: 720px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      font-size: 1.125rem;
+      color: var(--muted);
+      max-width: 38ch;
+    }
+
+    section {
+      margin-bottom: 2.5rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 1.25rem 0 0.5rem;
+      color: var(--muted);
+    }
+
+    p, li { color: var(--text); }
+
+    p { margin-bottom: 0.75rem; }
+
+    ul, ol {
+      padding-left: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    li { margin-bottom: 0.35rem; }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover { text-decoration: underline; }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    p code, li code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.875em;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .card strong { display: block; margin-bottom: 0.35rem; }
+
+    .note {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.9375rem;
+    }
+
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 2.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0.1rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Shell script</span>
+      <h1>ytdownload</h1>
+      <p class="subtitle">Pass a YouTube link, choose video, music, or both — files land in your Downloads folder.</p>
+    </header>
+
+    <section>
+      <h2>What it does</h2>
+      <p><strong>ytdownload</strong> is a small bash script that wraps <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>. You provide a URL, pick what to download, and the script saves files to <code>~/Downloads</code>.</p>
+      <ul>
+        <li><strong>Video</strong> — MP4 via <code>yt-dlp -t mp4</code></li>
+        <li><strong>Music</strong> — MP3 via <code>yt-dlp -t mp3</code></li>
+        <li><strong>Both</strong> — downloads video and audio in one run</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Prerequisites</h2>
+      <p>You need two tools installed before using the script:</p>
+
+      <div class="card">
+        <strong>yt-dlp</strong>
+        Downloads videos and audio from YouTube and hundreds of other sites.
+      </div>
+
+      <div class="card">
+        <strong>ffmpeg</strong>
+        Required for MP3 conversion and for merging separate video/audio streams. Install it even if you only plan to download MP4 — many high-quality videos need merging.
+      </div>
+
+      <div class="note">
+        Install the <strong>ffmpeg binary</strong>, not the Python package named <code>ffmpeg</code> on PyPI.
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Install yt-dlp &amp; ffmpeg</h2>
+
+      <h3>macOS (Homebrew)</h3>
+      <pre><code>brew install yt-dlp ffmpeg</code></pre>
+
+      <h3>Linux</h3>
+      <p><strong>Debian / Ubuntu</strong></p>
+      <pre><code>sudo apt update
+sudo apt install ffmpeg
+sudo curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp
+sudo chmod a+rx /usr/local/bin/yt-dlp</code></pre>
+
+      <p><strong>Fedora</strong></p>
+      <pre><code>sudo dnf install ffmpeg
+sudo curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp
+sudo chmod a+rx /usr/local/bin/yt-dlp</code></pre>
+
+      <p><strong>Arch Linux</strong></p>
+      <pre><code>sudo pacman -S ffmpeg yt-dlp</code></pre>
+
+      <p><strong>pip (any OS)</strong></p>
+      <pre><code>python3 -m pip install -U yt-dlp</code></pre>
+
+      <h3>Windows</h3>
+      <ol class="steps">
+        <li>Download <code>yt-dlp.exe</code> from the <a href="https://github.com/yt-dlp/yt-dlp/releases/latest" target="_blank" rel="noopener">latest release</a>.</li>
+        <li>Download <code>ffmpeg.exe</code> from <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">ffmpeg.org</a> (or use <code>winget install ffmpeg</code>).</li>
+        <li>Place both executables in the same folder, e.g. <code>C:\Tools\yt-dlp\</code>.</li>
+        <li>Add that folder to your system <code>PATH</code>.</li>
+      </ol>
+
+      <h3>Verify installation</h3>
+      <pre><code>yt-dlp --version
+ffmpeg -version</code></pre>
+    </section>
+
+    <section>
+      <h2>2. Install ytdownload</h2>
+
+      <h3>macOS / Linux</h3>
+      <pre><code>mkdir -p ~/bin
+curl -fsSL -o ~/bin/ytdownload \
+  https://raw.githubusercontent.com/YOUR_USERNAME/ytdownload/main/ytdownload
+chmod +x ~/bin/ytdownload</code></pre>
+
+      <p>Add <code>~/bin</code> to your PATH so you can run <code>ytdownload</code> from anywhere. In <code>~/.zshrc</code> or <code>~/.bashrc</code>:</p>
+      <pre><code>export PATH="$HOME/bin:$PATH"</code></pre>
+      <p>Then reload your shell:</p>
+      <pre><code>source ~/.zshrc   # or source ~/.bashrc</code></pre>
+
+      <h3>Manual install</h3>
+      <p>Clone the repo, copy the script, and make it executable:</p>
+      <pre><code>git clone https://github.com/YOUR_USERNAME/ytdownload.git
+cp ytdownload/ytdownload ~/bin/ytdownload
+chmod +x ~/bin/ytdownload</code></pre>
+
+      <div class="note">
+        Replace <code>YOUR_USERNAME</code> with your GitHub username after you publish the repository.
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Usage</h2>
+
+      <p>Pass a URL as an argument:</p>
+      <pre><code>ytdownload "https://www.youtube.com/watch?v=9ZU5kWoDo30"</code></pre>
+
+      <p>Or run without arguments and enter the URL when prompted:</p>
+      <pre><code>ytdownload</code></pre>
+
+      <p>You will see a menu:</p>
+      <pre><code>What do you want to download?
+  1) Video (mp4)
+  2) Music (mp3)
+  3) Both
+
+Choose [1-3]:</code></pre>
+
+      <p>Files are saved to <code>~/Downloads</code> using the video title as the filename.</p>
+    </section>
+
+    <section>
+      <h2>Troubleshooting</h2>
+
+      <h3><code>yt-dlp is not installed or not in PATH</code></h3>
+      <p>Install yt-dlp (see above) and make sure <code>which yt-dlp</code> returns a path.</p>
+
+      <h3><code>ffmpeg is not installed</code></h3>
+      <p>MP3 downloads and many MP4 merges need ffmpeg. Install it and confirm with <code>ffmpeg -version</code>.</p>
+
+      <h3><code>command not found: ytdownload</code></h3>
+      <p>Either use the full path <code>~/bin/ytdownload</code> or add <code>~/bin</code> to your PATH.</p>
+
+      <h3>Update yt-dlp</h3>
+      <pre><code>yt-dlp -U                    # self-update
+brew upgrade yt-dlp          # Homebrew
+pip install -U yt-dlp        # pip</code></pre>
+    </section>
+
+    <section>
+      <h2>Publish this page on GitHub Pages</h2>
+      <ol class="steps">
+        <li>Create a new GitHub repository named <code>ytdownload</code> and push this project.</li>
+        <li>Go to <strong>Settings → Pages</strong> in the repository.</li>
+        <li>Under <strong>Build and deployment → Source</strong>, choose <strong>Deploy from a branch</strong>.</li>
+        <li>Select branch <code>main</code> and folder <code>/docs</code>, then click <strong>Save</strong>.</li>
+        <li>After a minute, your site will be live at <code>https://YOUR_USERNAME.github.io/ytdownload/</code>.</li>
+        <li>Update <code>YOUR_USERNAME</code> in the install commands above and in <code>README.md</code>.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>Built with <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a>. Use responsibly and respect copyright laws in your region.</p>
+    </footer>
+  </div>
+</body>
+</html>

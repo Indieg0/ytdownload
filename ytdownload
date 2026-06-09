@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOWNLOAD_DIR="${HOME}/Downloads"
+
+usage() {
+  echo "Usage: ytdownload <youtube-url>"
+  echo "       ytdownload          (prompts for URL)"
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  usage
+  exit 0
+fi
+
+URL="${1:-}"
+if [[ -z "$URL" ]]; then
+  read -rp "YouTube URL: " URL
+fi
+
+if [[ -z "$URL" ]]; then
+  echo "Error: URL is required." >&2
+  usage
+  exit 1
+fi
+
+if ! command -v yt-dlp &>/dev/null; then
+  echo "Error: yt-dlp is not installed or not in PATH." >&2
+  exit 1
+fi
+
+mkdir -p "$DOWNLOAD_DIR"
+
+echo
+echo "What do you want to download?"
+echo "  1) Video (mp4)"
+echo "  2) Music (mp3)"
+echo "  3) Both"
+echo
+read -rp "Choose [1-3]: " choice
+
+download_video() {
+  echo
+  echo "Downloading video..."
+  yt-dlp -t mp4 -o "${DOWNLOAD_DIR}/%(title)s.%(ext)s" "$URL"
+}
+
+download_audio() {
+  echo
+  echo "Downloading music..."
+  yt-dlp -t mp3 -o "${DOWNLOAD_DIR}/%(title)s.%(ext)s" "$URL"
+}
+
+case "$choice" in
+  1) download_video ;;
+  2) download_audio ;;
+  3)
+    download_video
+    download_audio
+    ;;
+  *)
+    echo "Invalid choice. Please run again and pick 1, 2, or 3." >&2
+    exit 1
+    ;;
+esac
+
+echo
+echo "Done! Files saved to: ${DOWNLOAD_DIR}"
