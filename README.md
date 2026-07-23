@@ -22,7 +22,10 @@ export PATH="$HOME/bin:$PATH"
 ytdownload "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
-See the [full documentation](docs/index.html) for Linux, Windows, and troubleshooting.
+## Support my work
+buymeacoffee.com/hypedpriest
+<img height="200" alt="Buy-Me-a-Coffee-optimized" src="https://github.com/user-attachments/assets/fffd8677-164d-4d73-a97b-a66d928b86e2" />
+
 
 ## License
 
